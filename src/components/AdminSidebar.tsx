@@ -8,8 +8,12 @@ import {
   LogOut,
   ChevronLeft,
   Shield,
+  Menu,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -18,17 +22,11 @@ const navItems = [
   { to: '/users', label: 'Users', icon: Users },
 ];
 
-export default function AdminSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+function SidebarContent({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?: () => void }) {
   const location = useLocation();
 
   return (
-    <aside
-      className={cn(
-        'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-sidebar transition-all duration-300',
-        collapsed ? 'w-16' : 'w-60'
-      )}
-    >
+    <>
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 border-b border-border px-4">
         <Shield className="h-6 w-6 shrink-0 text-primary" />
@@ -47,6 +45,7 @@ export default function AdminSidebar() {
             <NavLink
               key={to}
               to={to}
+              onClick={onCollapse}
               className={cn(
                 'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
                 active
@@ -63,22 +62,74 @@ export default function AdminSidebar() {
 
       {/* Footer */}
       <div className="border-t border-border p-2">
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
-        >
-          <ChevronLeft
-            className={cn('h-4 w-4 shrink-0 transition-transform', collapsed && 'rotate-180')}
+        {!collapsed && onCollapse === undefined && (
+          <button
+            onClick={() => {}}
+            className="hidden"
           />
-          {!collapsed && 'Collapse'}
-        </button>
+        )}
         <NavLink
           to="/"
+          onClick={onCollapse}
           className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           {!collapsed && 'Logout'}
         </NavLink>
+      </div>
+    </>
+  );
+}
+
+export default function AdminSidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <>
+        {/* Mobile top bar */}
+        <div className="fixed top-0 left-0 right-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-sidebar px-4">
+          <button onClick={() => setMobileOpen(true)}>
+            <Menu className="h-5 w-5 text-foreground" />
+          </button>
+          <Shield className="h-5 w-5 text-primary" />
+          <span className="font-display text-sm font-semibold text-foreground">Admin</span>
+        </div>
+
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className="w-64 p-0 bg-sidebar border-border">
+            <div className="flex h-full flex-col">
+              <SidebarContent collapsed={false} onCollapse={() => setMobileOpen(false)} />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  }
+
+  return (
+    <aside
+      className={cn(
+        'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-sidebar transition-all duration-300',
+        collapsed ? 'w-16' : 'w-60'
+      )}
+    >
+      <div className="flex h-full flex-col">
+        <SidebarContent collapsed={collapsed} />
+        {/* Collapse button - desktop only */}
+        <div className="border-t border-border p-2">
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
+          >
+            <ChevronLeft
+              className={cn('h-4 w-4 shrink-0 transition-transform', collapsed && 'rotate-180')}
+            />
+            {!collapsed && 'Collapse'}
+          </button>
+        </div>
       </div>
     </aside>
   );

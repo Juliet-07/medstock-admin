@@ -10,11 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { motion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { mockPharmacies } from '@/data/mockData';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function UsersPage() {
   const [users, setUsers] = useState(mockUsers);
   const [showCreate, setShowCreate] = useState(false);
   const [filter, setFilter] = useState<'all' | 'manager' | 'staff'>('all');
+  const isMobile = useIsMobile();
 
   const filtered = filter === 'all' ? users : users.filter((u) => u.role === filter);
 
@@ -40,7 +42,7 @@ export default function UsersPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <h1 className="font-display text-2xl font-bold text-foreground">Users</h1>
         <div className="flex gap-2">
           <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
@@ -55,43 +57,57 @@ export default function UsersPage() {
           </Select>
           <Button size="sm" className="gap-1.5" onClick={() => setShowCreate(true)}>
             <Plus className="h-3.5 w-3.5" />
-            Create Manager
+            <span className="hidden sm:inline">Create Manager</span>
+            <span className="sm:hidden">Create</span>
           </Button>
         </div>
       </div>
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground">Name</TableHead>
-              <TableHead className="text-muted-foreground">Email</TableHead>
-              <TableHead className="text-muted-foreground">Role</TableHead>
-              <TableHead className="text-muted-foreground">Pharmacy</TableHead>
-              <TableHead className="text-muted-foreground">Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map((user) => (
-              <TableRow key={user.id} className="border-border">
-                <TableCell className="font-medium text-foreground">{user.name}</TableCell>
-                <TableCell className="text-muted-foreground">{user.email}</TableCell>
-                <TableCell>
-                  <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">
-                    {user.role}
-                  </span>
-                </TableCell>
-                <TableCell className="text-muted-foreground">{user.pharmacyName}</TableCell>
-                <TableCell>
-                  <StatusBadge status={user.status} />
-                </TableCell>
+      {isMobile ? (
+        <div className="space-y-3">
+          {filtered.map((user) => (
+            <motion.div key={user.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-4 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <p className="font-medium text-foreground text-sm">{user.name}</p>
+                <StatusBadge status={user.status} />
+              </div>
+              <p className="text-xs text-muted-foreground">{user.email}</p>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">{user.role}</span>
+                <span className="text-xs text-muted-foreground">· {user.pharmacyName}</span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      ) : (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-muted-foreground">Name</TableHead>
+                <TableHead className="text-muted-foreground">Email</TableHead>
+                <TableHead className="text-muted-foreground">Role</TableHead>
+                <TableHead className="text-muted-foreground">Pharmacy</TableHead>
+                <TableHead className="text-muted-foreground">Status</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </motion.div>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((user) => (
+                <TableRow key={user.id} className="border-border">
+                  <TableCell className="font-medium text-foreground">{user.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">{user.role}</span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{user.pharmacyName}</TableCell>
+                  <TableCell><StatusBadge status={user.status} /></TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </motion.div>
+      )}
 
-      {/* Create Manager Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="bg-card border-border max-w-md">
           <DialogHeader>
@@ -113,19 +129,13 @@ export default function UsersPage() {
                   <SelectValue placeholder="Select pharmacy" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockPharmacies
-                    .filter((p) => p.status === 'active')
-                    .map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
+                  {mockPharmacies.filter((p) => p.status === 'active').map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-            <Button type="submit" className="w-full">
-              Create
-            </Button>
+            <Button type="submit" className="w-full">Create</Button>
           </form>
         </DialogContent>
       </Dialog>

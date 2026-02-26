@@ -28,8 +28,8 @@ export default function LoginPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
             <Shield className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-foreground">PharmAdmin</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Platform administration</p>
+          <h1 className="font-display text-2xl font-bold text-foreground">Admin</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Medstock Admin Platform</p>
         </div>
 
         <form onSubmit={handleLogin} className="glass-card p-6 space-y-4">

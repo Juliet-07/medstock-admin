@@ -34,7 +34,7 @@ export default function AdminSidebar() {
         <Shield className="h-6 w-6 shrink-0 text-primary" />
         {!collapsed && (
           <span className="font-display text-sm font-semibold text-foreground tracking-wide">
-            PharmAdmin
+            Admin
           </span>
         )}
       </div>

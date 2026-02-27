@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { mockUsers } from '@/data/mockData';
+import { useQuery } from '@tanstack/react-query';
+import axios from 'axios';
 import StatusBadge from '@/components/StatusBadge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -13,12 +15,13 @@ import { mockPharmacies } from '@/data/mockData';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function UsersPage() {
-  const [users, setUsers] = useState(mockUsers);
+  const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
+  const token = localStorage.getItem("medstock_admin_token");
+  const [users1, setUsers] = useState(mockUsers);
   const [showCreate, setShowCreate] = useState(false);
   const [filter, setFilter] = useState<'all' | 'manager' | 'staff'>('all');
   const isMobile = useIsMobile();
 
-  const filtered = filter === 'all' ? users : users.filter((u) => u.role === filter);
 
   const handleCreate = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,6 +43,31 @@ export default function UsersPage() {
     setShowCreate(false);
   };
 
+  const authHeaders = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+
+  const getRequests = async () => {
+    const res = await axios.get(`${apiURL}/admin/users`, {
+      headers: authHeaders,
+    });
+    // console.log(res.data)
+    return res.data;
+  };
+
+  const {
+    data: users = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["users-data"],
+    queryFn: getRequests,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const filtered = filter === 'all' ? users : users.filter((u) => u.role === filter);
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
@@ -51,11 +79,11 @@ export default function UsersPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
-              <SelectItem value="manager">Managers</SelectItem>
-              <SelectItem value="staff">Staff</SelectItem>
+              <SelectItem value="MANAGER">Managers</SelectItem>
+              <SelectItem value="STAFF">Staff</SelectItem>
             </SelectContent>
           </Select>
-          <Button size="sm" className="gap-1.5" onClick={() => setShowCreate(true)}>
+          <Button size="sm" className="gap-1.5 hidden" onClick={() => setShowCreate(true)}>
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Create Manager</span>
             <span className="sm:hidden">Create</span>
@@ -68,13 +96,13 @@ export default function UsersPage() {
           {filtered.map((user) => (
             <motion.div key={user.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-4 space-y-1.5">
               <div className="flex items-center justify-between">
-                <p className="font-medium text-foreground text-sm">{user.name}</p>
-                <StatusBadge status={user.status} />
+                <p className="font-medium text-foreground text-sm">{user?.firstName + " " + user?.lastName}</p>
+                <StatusBadge status={user?.status} />
               </div>
-              <p className="text-xs text-muted-foreground">{user.email}</p>
+              <p className="text-xs text-muted-foreground">{user?.email}</p>
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">{user.role}</span>
-                <span className="text-xs text-muted-foreground">· {user.pharmacyName}</span>
+                <span className="text-xs text-muted-foreground">· {user?.pharmacy?.name}</span>
               </div>
             </motion.div>
           ))}
@@ -94,13 +122,13 @@ export default function UsersPage() {
             <TableBody>
               {filtered.map((user) => (
                 <TableRow key={user.id} className="border-border">
-                  <TableCell className="font-medium text-foreground">{user.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                  <TableCell className="font-medium text-foreground">{user?.firstName + " " + user?.lastName}</TableCell>
+                  <TableCell className="text-muted-foreground">{user?.email}</TableCell>
                   <TableCell>
-                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">{user.role}</span>
+                    <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground capitalize">{user?.role}</span>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{user.pharmacyName}</TableCell>
-                  <TableCell><StatusBadge status={user.status} /></TableCell>
+                  <TableCell className="text-muted-foreground">{user?.pharmacy?.name}</TableCell>
+                  <TableCell><StatusBadge status={user?.status} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

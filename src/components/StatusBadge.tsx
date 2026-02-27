@@ -6,12 +6,12 @@ interface StatusBadgeProps {
 }
 
 const statusStyles: Record<string, string> = {
-  pending: 'bg-warning/15 text-warning border-warning/25',
-  approved: 'bg-success/15 text-success border-success/25',
-  rejected: 'bg-destructive/15 text-destructive border-destructive/25',
-  active: 'bg-success/15 text-success border-success/25',
-  inactive: 'bg-muted text-muted-foreground border-border',
-  suspended: 'bg-destructive/15 text-destructive border-destructive/25',
+  PENDING: 'bg-warning/15 text-warning border-warning/25',
+  APPROVED: 'bg-success/15 text-success border-success/25',
+  REJECTED: 'bg-destructive/15 text-destructive border-destructive/25',
+  ACTIVE: 'bg-success/15 text-success border-success/25',
+  INACTIVE: 'bg-muted text-muted-foreground border-border',
+  SUSPENDED: 'bg-destructive/15 text-destructive border-destructive/25',
   'in-stock': 'bg-success/15 text-success border-success/25',
   'low-stock': 'bg-warning/15 text-warning border-warning/25',
   expired: 'bg-destructive/15 text-destructive border-destructive/25',

@@ -1,14 +1,26 @@
-import { useState } from 'react';
-import StatusBadge from '@/components/StatusBadge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { motion } from 'framer-motion';
-import { Eye } from 'lucide-react';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
-import { useToast } from '@/hooks/use-toast';
+import { useState } from "react";
+import StatusBadge from "@/components/StatusBadge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { motion } from "framer-motion";
+import { Eye } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { useToast } from "@/hooks/use-toast";
 
 export default function OnboardingPage() {
   const apiURL = import.meta.env.VITE_REACT_APP_BASE_URL;
@@ -17,7 +29,9 @@ export default function OnboardingPage() {
   const isMobile = useIsMobile();
 
   const [selected, setSelected] = useState<any | null>(null);
-  const [actionLoading, setActionLoading] = useState<"approve" | "reject" | null>(null);
+  const [actionLoading, setActionLoading] = useState<
+    "approve" | "reject" | null
+  >(null);
 
   const authHeaders = {
     Authorization: `Bearer ${token}`,
@@ -50,7 +64,7 @@ export default function OnboardingPage() {
       await axios.post(
         `${apiURL}/admin/pharmacy-manager-requests/${id}/${action}`,
         {},
-        { headers: authHeaders }
+        { headers: authHeaders },
       );
       toast({
         title: action === "approve" ? "Request Approved" : "Request Rejected",
@@ -74,28 +88,45 @@ export default function OnboardingPage() {
   };
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground text-center py-12">Loading requests...</p>;
+    return (
+      <p className="text-sm text-muted-foreground text-center py-12">
+        Loading requests...
+      </p>
+    );
   }
 
   if (isError) {
     return (
       <div className="text-center py-12 space-y-3">
-        <p className="text-sm text-destructive">Failed to load onboarding requests.</p>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>Retry</Button>
+        <p className="text-sm text-destructive">
+          Failed to load onboarding requests.
+        </p>
+        <Button variant="outline" size="sm" onClick={() => refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-foreground mb-6">Onboarding Requests</h1>
+      <h1 className="font-display text-2xl font-bold text-foreground mb-6">
+        Onboarding Requests
+      </h1>
 
       {isMobile ? (
         <div className="space-y-3">
           {requests.map((req: any) => (
-            <motion.div key={req.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-4 space-y-2">
+            <motion.div
+              key={req.id}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="glass-card p-4 space-y-2"
+            >
               <div className="flex items-center justify-between">
-                <p className="font-medium text-foreground text-sm">{req?.pharmacy?.name}</p>
+                <p className="font-medium text-foreground text-sm">
+                  {req?.pharmacy?.name}
+                </p>
                 <StatusBadge status={req?.pharmacy?.status} />
               </div>
               <p className="text-xs text-muted-foreground">
@@ -104,19 +135,32 @@ export default function OnboardingPage() {
               <p className="text-xs text-muted-foreground">
                 {new Date(req.createdAt).toLocaleDateString()}
               </p>
-              <Button variant="ghost" size="sm" className="w-full mt-1" onClick={() => setSelected(req)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full mt-1"
+                onClick={() => setSelected(req)}
+              >
                 <Eye className="h-3.5 w-3.5 mr-1.5" /> View Details
               </Button>
             </motion.div>
           ))}
         </div>
       ) : (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="glass-card overflow-hidden"
+        >
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground">Pharmacy</TableHead>
-                <TableHead className="text-muted-foreground">Contact Email</TableHead>
+                <TableHead className="text-muted-foreground">
+                  Pharmacy
+                </TableHead>
+                <TableHead className="text-muted-foreground">
+                  Contact Email
+                </TableHead>
                 <TableHead className="text-muted-foreground">Manager</TableHead>
                 <TableHead className="text-muted-foreground">Date</TableHead>
                 <TableHead className="text-muted-foreground">Status</TableHead>
@@ -126,28 +170,43 @@ export default function OnboardingPage() {
             <TableBody>
               {requests.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                  <TableCell
+                    colSpan={6}
+                    className="text-center text-muted-foreground py-12"
+                  >
                     No onboarding requests found
                   </TableCell>
                 </TableRow>
-              ) : requests.map((req: any) => (
-                <TableRow key={req.id} className="border-border">
-                  <TableCell className="font-medium text-foreground">{req?.pharmacy?.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{req?.pharmacy?.contactEmail}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {req?.manager?.firstName} {req?.manager?.lastName}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {new Date(req.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell><StatusBadge status={req?.pharmacy?.status} /></TableCell>
-                  <TableCell>
-                    <Button variant="ghost" size="icon" onClick={() => setSelected(req)}>
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
+              ) : (
+                requests.map((req: any) => (
+                  <TableRow key={req.id} className="border-border">
+                    <TableCell className="font-medium text-foreground">
+                      {req?.pharmacy?.name}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {req?.pharmacy?.contactEmail}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {req?.manager?.firstName} {req?.manager?.lastName}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {new Date(req.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={req?.pharmacy?.status} />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setSelected(req)}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </motion.div>
@@ -165,26 +224,51 @@ export default function OnboardingPage() {
             <div className="space-y-4 text-sm">
               {/* Pharmacy details */}
               <div className="rounded-md bg-muted p-3 space-y-2">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Pharmacy Details</p>
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                  Pharmacy Details
+                </p>
                 <Section label="Name" value={selected?.pharmacy?.name} />
-                <Section label="Location" value={selected?.pharmacy?.location} />
-                <Section label="Contact Email" value={selected?.pharmacy?.contactEmail} />
-                <Section label="Contact Phone" value={selected?.pharmacy?.contactPhone} />
+                <Section
+                  label="Location"
+                  value={selected?.pharmacy?.location}
+                />
+                <Section
+                  label="Contact Email"
+                  value={selected?.pharmacy?.contactEmail}
+                />
+                <Section
+                  label="Contact Phone"
+                  value={selected?.pharmacy?.contactPhone}
+                />
                 <Section label="Status" value={selected?.pharmacy?.status} />
+                <Section
+                  label="Plans to move to after the trial"
+                  value={selected?.intendedPlan ?? "Not chosen"}
+                />
               </div>
 
               {/* Manager details */}
               <div className="rounded-md bg-muted p-3 space-y-2">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Manager Details</p>
-                <Section label="Name" value={`${selected?.manager?.firstName} ${selected?.manager?.lastName}`} />
+                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                  Manager Details
+                </p>
+                <Section
+                  label="Name"
+                  value={`${selected?.manager?.firstName} ${selected?.manager?.lastName}`}
+                />
                 <Section label="Email" value={selected?.manager?.email} />
-                <Section label="Phone" value={selected?.manager?.phoneNumber ?? "N/A"} />
+                <Section
+                  label="Phone"
+                  value={selected?.manager?.phoneNumber ?? "N/A"}
+                />
                 <Section label="Status" value={selected?.manager?.status} />
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">Submitted:</span>
-                <span className="text-foreground">{new Date(selected?.createdAt).toLocaleDateString()}</span>
+                <span className="text-foreground">
+                  {new Date(selected?.createdAt).toLocaleDateString()}
+                </span>
               </div>
 
               {/* Approve/Reject — only show if PENDING */}

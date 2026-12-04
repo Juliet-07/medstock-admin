@@ -1,29 +1,51 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   ClipboardList,
   Building2,
   Users,
+  Layers,
+  Receipt,
   LogOut,
   ChevronLeft,
   Shield,
   Menu,
   X,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import NotificationBell from "./NotificationBell";
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/onboarding', label: 'Onboarding Requests', icon: ClipboardList },
-  { to: '/pharmacies', label: 'Pharmacies', icon: Building2 },
-  { to: '/users', label: 'Users', icon: Users },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/onboarding", label: "Onboarding Requests", icon: ClipboardList },
+  { to: "/pharmacies", label: "Pharmacies", icon: Building2 },
+  { to: "/users", label: "Users", icon: Users },
+  { to: "/plans", label: "Plans", icon: Layers },
+  { to: "/transactions", label: "Transactions", icon: Receipt },
 ];
 
-function SidebarContent({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?: () => void }) {
+function SidebarContent({
+  collapsed,
+  onCollapse,
+}: {
+  collapsed: boolean;
+  onCollapse?: () => void;
+}) {
   const location = useLocation();
+  // Invoices waiting for the super admin to confirm. Shown as a count next to Transactions.
+  const { data: txSummary } = useQuery({
+    queryKey: ["transactions-summary"],
+    queryFn: async () =>
+      (await api.get<{ pendingCount: number }>("/admin/transactions/summary"))
+        .data,
+    refetchInterval: 60_000,
+  });
+  const pending = txSummary?.pendingCount ?? 0;
 
   return (
     <>
@@ -47,26 +69,32 @@ function SidebarContent({ collapsed, onCollapse }: { collapsed: boolean; onColla
               to={to}
               onClick={onCollapse}
               className={cn(
-                'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+                "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
                 active
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground'
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
               {!collapsed && label}
+              {to === "/transactions" && pending > 0 && (
+                <span
+                  className="ml-auto rounded-full bg-warning px-1.5 text-[10px] font-semibold leading-4 text-warning-foreground"
+                  aria-label={`${pending} awaiting payment`}
+                >
+                  {pending}
+                </span>
+              )}
             </NavLink>
           );
         })}
+        <NotificationBell collapsed={collapsed} />
       </nav>
 
       {/* Footer */}
       <div className="border-t border-border p-2">
         {!collapsed && onCollapse === undefined && (
-          <button
-            onClick={() => {}}
-            className="hidden"
-          />
+          <button onClick={() => {}} className="hidden" />
         )}
         <NavLink
           to="/"
@@ -74,7 +102,7 @@ function SidebarContent({ collapsed, onCollapse }: { collapsed: boolean; onColla
           className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          {!collapsed && 'Logout'}
+          {!collapsed && "Logout"}
         </NavLink>
       </div>
     </>
@@ -95,13 +123,21 @@ export default function AdminSidebar() {
             <Menu className="h-5 w-5 text-foreground" />
           </button>
           <Shield className="h-5 w-5 text-primary" />
-          <span className="font-display text-sm font-semibold text-foreground">Admin</span>
+          <span className="font-display text-sm font-semibold text-foreground">
+            Admin
+          </span>
         </div>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="w-64 p-0 bg-sidebar border-border">
+          <SheetContent
+            side="left"
+            className="w-64 p-0 bg-sidebar border-border"
+          >
             <div className="flex h-full flex-col">
-              <SidebarContent collapsed={false} onCollapse={() => setMobileOpen(false)} />
+              <SidebarContent
+                collapsed={false}
+                onCollapse={() => setMobileOpen(false)}
+              />
             </div>
           </SheetContent>
         </Sheet>
@@ -112,8 +148,8 @@ export default function AdminSidebar() {
   return (
     <aside
       className={cn(
-        'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-sidebar transition-all duration-300',
-        collapsed ? 'w-16' : 'w-60'
+        "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-border bg-sidebar transition-all duration-300",
+        collapsed ? "w-16" : "w-60",
       )}
     >
       <div className="flex h-full flex-col">
@@ -125,9 +161,12 @@ export default function AdminSidebar() {
             className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
           >
             <ChevronLeft
-              className={cn('h-4 w-4 shrink-0 transition-transform', collapsed && 'rotate-180')}
+              className={cn(
+                "h-4 w-4 shrink-0 transition-transform",
+                collapsed && "rotate-180",
+              )}
             />
-            {!collapsed && 'Collapse'}
+            {!collapsed && "Collapse"}
           </button>
         </div>
       </div>

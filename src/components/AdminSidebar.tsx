@@ -9,7 +9,6 @@ import {
   Receipt,
   LogOut,
   ChevronLeft,
-  Shield,
   Menu,
   X,
 } from "lucide-react";
@@ -51,11 +50,23 @@ function SidebarContent({
     <>
       {/* Logo */}
       <div className="flex h-14 items-center gap-2 border-b border-border px-4">
-        <Shield className="h-6 w-6 shrink-0 text-primary" />
-        {!collapsed && (
-          <span className="font-display text-sm font-semibold text-foreground tracking-wide">
-            Admin
-          </span>
+        {collapsed ? (
+          <img
+            src="/logo-icon.png"
+            alt="MedStock AI"
+            className="h-7 w-7 shrink-0"
+          />
+        ) : (
+          <>
+            <img
+              src="/logo-light.png"
+              alt="MedStock AI"
+              className="h-6 w-auto shrink-0"
+            />
+            <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+              Admin
+            </span>
+          </>
         )}
       </div>
 
@@ -122,8 +133,8 @@ export default function AdminSidebar() {
           <button onClick={() => setMobileOpen(true)}>
             <Menu className="h-5 w-5 text-foreground" />
           </button>
-          <Shield className="h-5 w-5 text-primary" />
-          <span className="font-display text-sm font-semibold text-foreground">
+          <img src="/logo-light.png" alt="MedStock AI" className="h-5 w-auto" />
+          <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
             Admin
           </span>
         </div>
